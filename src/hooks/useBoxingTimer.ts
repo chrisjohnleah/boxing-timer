@@ -6,6 +6,7 @@ export interface TimerConfig {
   rounds: number;
   workSeconds: number;
   restSeconds: number;
+  warningSeconds: number;
 }
 
 export interface TimerState {
@@ -19,12 +20,14 @@ interface Callbacks {
   onRoundStart?: () => void;
   onRestStart?: () => void;
   onFinished?: () => void;
+  onWarning?: (secondsLeft: number) => void;
 }
 
 const DEFAULT_CONFIG: TimerConfig = {
   rounds: 6,
   workSeconds: 180, // 3 min
   restSeconds: 60, // 1 min
+  warningSeconds: 10,
 };
 
 export function useBoxingTimer(callbacks?: Callbacks) {
@@ -60,6 +63,10 @@ export function useBoxingTimer(callbacks?: Callbacks) {
       const next = prev.secondsLeft - 1;
 
       if (next > 0) {
+        // Fire warning in last N seconds of work or rest
+        if (next <= configRef.current.warningSeconds) {
+          setTimeout(() => cbRef.current?.onWarning?.(next), 0);
+        }
         return { ...prev, secondsLeft: next };
       }
 

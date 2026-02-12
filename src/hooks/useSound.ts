@@ -2,9 +2,13 @@ import { useEffect, useCallback } from "react";
 import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
 
 const bellAsset = require("../../assets/bell.wav");
+const clackerAsset = require("../../assets/clacker.wav");
+const bellFinalAsset = require("../../assets/bell-final.wav");
 
 export function useSound() {
-  const player = useAudioPlayer(bellAsset);
+  const bellPlayer = useAudioPlayer(bellAsset);
+  const clackerPlayer = useAudioPlayer(clackerAsset);
+  const bellFinalPlayer = useAudioPlayer(bellFinalAsset);
 
   useEffect(() => {
     setAudioModeAsync({
@@ -14,9 +18,19 @@ export function useSound() {
   }, []);
 
   const playBell = useCallback(() => {
-    player.seekTo(0);
-    player.play();
-  }, [player]);
+    bellPlayer.seekTo(0);
+    bellPlayer.play();
+  }, [bellPlayer]);
 
-  return { playBell };
+  const playClacker = useCallback(() => {
+    clackerPlayer.seekTo(0);
+    clackerPlayer.play();
+  }, [clackerPlayer]);
+
+  const playFinalBell = useCallback(() => {
+    bellFinalPlayer.seekTo(0);
+    bellFinalPlayer.play();
+  }, [bellFinalPlayer]);
+
+  return { playBell, playClacker, playFinalBell };
 }
