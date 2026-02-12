@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from "react";
 import {
   Pressable,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useKeepAwake } from "expo-keep-awake";
 import { useBoxingTimer, Phase } from "./src/hooks/useBoxingTimer";
@@ -104,6 +104,7 @@ export default function App() {
   const isIdle = state.phase === "idle" || state.phase === "finished";
 
   return (
+    <SafeAreaProvider>
     <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]}>
       <StatusBar barStyle="light-content" />
 
@@ -205,6 +206,7 @@ export default function App() {
         </View>
       )}
     </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

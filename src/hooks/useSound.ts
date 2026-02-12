@@ -1,35 +1,22 @@
-import { useEffect, useRef } from "react";
-import { Audio } from "expo-av";
+import { useEffect, useCallback } from "react";
+import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
 
 const bellAsset = require("../../assets/bell.wav");
 
 export function useSound() {
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const player = useAudioPlayer(bellAsset);
 
   useEffect(() => {
-    let mounted = true;
-
-    (async () => {
-      await Audio.setAudioModeAsync({
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: true,
-      });
-
-      const { sound } = await Audio.Sound.createAsync(bellAsset);
-      if (mounted) soundRef.current = sound;
-    })();
-
-    return () => {
-      mounted = false;
-      soundRef.current?.unloadAsync();
-    };
+    setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: true,
+    });
   }, []);
 
-  const playBell = async () => {
-    if (!soundRef.current) return;
-    await soundRef.current.setPositionAsync(0);
-    await soundRef.current.playAsync();
-  };
+  const playBell = useCallback(() => {
+    player.seekTo(0);
+    player.play();
+  }, [player]);
 
   return { playBell };
 }
